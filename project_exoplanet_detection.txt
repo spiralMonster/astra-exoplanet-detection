@@ -1,0 +1,63 @@
+***** Project: Exoplanet Detection From Stellar Light Curves *****
+Project Name: "ASTRA (Astronomical Signal & Transit Recognition Architecture): Deep Learning for Exoplanet Detection and Candidate Vetting from Stellar Light Curves"
+
+# Problem Statement:
+  - We are provided with the light curves data of a star in our solar system. Depending upon that data, we have to predict, whether there is a Exoplanet or not.
+  - Exoplanet are those planets that revolve around the star other than Sun.
+  - How light curve data is gonna help us?:
+     1) If there is an exoplanet, then we can see a periodic dip in the brightness of the light curves captured.
+     2) Sometimes there could be a dip in the light curves,not because of the exoplanet revolving around it,but other incidents(False Positives) such as:
+        A) Not transit like: A dip due to measurement issues in the telescope.
+        B) A Stellar Eclipse: Where two stars are having eclipse,and that resulted into the dip.
+        C) Centroid Offset: The light curve captured is from two stars, instead of a single star, and has these stars have eclipse,the calculated centroid shifts.
+        D) Ephemeris Contamination: It is when the period of transit aligns with another astronomical event, so that could mean, that the transit was not due to exoplanet.
+    
+     3) If there is no dip or possible transit in the light curves,then it tells us that there is no exoplanet revolving around the star we are observing. (No signal)
+
+# Dataset:
+  - There is a Hugging Face Dataset Repository: "bingbangboom/exoplanet-transit-detection" that provides us with the required dataset. This dataset is created from the observations of NASA missions: Kepler,K2,TESS.
+  - Total Number of Instances: 23,567
+  
+  - Important features in the dataset:
+     1) flux_raw: The raw light curve values.
+     2) flux_global: Phase folded at the orbital period.
+     3) flux_local: Phase-folded, zoomed to +/-4x transit duration around mid-trans.
+     4) flux_odd: Odd-numbered transits only, phase-folded.
+     5) flux_even: Even-numbered transits only, phase-folded.
+   
+  - Length of the flux features per instance:
+     1) flux_raw: 20,000
+     2) flux_global: 201
+     3) flux_local: 81
+     4) flux_odd: 201
+     5) flux_even: 201
+     
+  - The Prediction Classes:
+     1) Exoplanet (41.5%)
+     2) False Positive (25.2%)
+     3) No Signal (33.3%)
+     
+  - Other provided features:
+     1) mission: The mission to which the observation belong (Kepler,K2,TESS)
+     2) cadence: The duration between successive observation
+     3) Stellar(star) related features:
+        A) teff: Effective temperature (in K)
+        B) logg: Surface gravity (log g)
+        C) radius: Stellar radius
+        D) mass: Stellar mass
+        E) n_planets_in_system: Number of planet candidates around this star
+        
+     4) Transit related features:
+        A) period_days: Orbital period in days
+        B) duration_hrs: Transit duration in hours
+        C) planet_radius_earth: Estimated planet radius in Earth radii
+        
+  - Important notes:
+     1) The No Signal class has Nan values for all other flux features apart from flux_raw.
+     2) The No Signal class has Nan values for all transit related features.
+     3) Almost 402 rows of (Exoplanet/False Positive) has incomplete data from the NASA archives. So for these instances, the folded flux views are filled with zeros, but the   flux_raw contains valid values.
+        
+
+
+     
+     
