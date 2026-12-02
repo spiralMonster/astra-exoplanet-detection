@@ -86,18 +86,22 @@ class LightCurveGenerator:
 
 
     @staticmethod
-    def gather_flux_data(dataset:Dataset,class_label:str) -> list:
+    def gather_flux_data(dataset:Dataset,class_label:str) -> tuple[list,list]:
         filtered_dataset=dataset.filter(
             lambda x: x["disposition"]==class_label
         )
-        flux_dataset=filtered_dataset.map(
+        filtered_dataset=filtered_dataset.map(
             lambda x: {
                 "flux_numpy":np.frombuffer(x["flux_raw"],dtype="float32")
             }
-        )["flux_numpy"]
+        )
 
+        star_ids=filtered_dataset["star_id"]
+        flux_dataset=filtered_dataset["flux_numpy"]
+
+        star_ids=list(star_ids)
         flux_dataset=list(flux_dataset)
-        return flux_dataset
+        return star_ids,flux_dataset
 
 
     def generate_light_curves_per_split(self,split_name:str) -> None:
@@ -118,11 +122,11 @@ class LightCurveGenerator:
             if not os.path.exists(directory):
                 os.makedirs(directory,exist_ok=True)
 
-            flux_data=self.gather_flux_data(
+            star_ids,flux_data=self.gather_flux_data(
                 dataset=split_dataset,
                 class_label=class_name
             )
-            filenames=[f"{split_name}_light_curve_{class_name.lower()}_{ind+1}.jpg" for ind in range(len(flux_data))]
+            filenames=[f"{ids}.jpg" for ids in star_ids]
             filenames=[os.path.join(directory,f_name) for f_name in filenames]
             result=[]
             for (flux,filename) in tqdm(zip(flux_data,filenames),total=len(filenames)):
