@@ -7,6 +7,8 @@ class SettingsClass(BaseSettings):
         env_file_encoding="utf-8"
     )
 
+    HF_TOKEN:str
+
     #Hugging Face Dataset:
     HF_DATASET:str="bingbangboom/exoplanet-transit-detection"
 
@@ -25,6 +27,20 @@ class SettingsClass(BaseSettings):
         "KIC":"Kepler",
         "EPIC":"K2",
         "TIC":"TESS"
+    }
+
+    #INPUT IMG DIM:
+    INPUT_IMG_DIM:list[int]=[1,256,1024]
+
+    #Basic CNN Network Hyperparameters:
+    CNN_NETWORK_HYPERPARAMS:dict[str,list|int]={
+        "num_out_channels":[8,16,16,8],
+        "kernel_sizes":[5,5,3,3],
+        "pooling_sizes":[(2,4),(2,4),(2,2),(2,2)],
+        "paddings":[1,1,1,1],
+        "biases":[True,True,True,True],
+        "linear_hidden_dim":256,
+        "out_dim":3
     }
 
 

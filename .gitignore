@@ -1,5 +1,7 @@
 .env
 .venv/
 .idea/
+__pycache__/
 dataset/
 dataset_generator/__pycache__/
+models/basic_cnn/__pycache__/
