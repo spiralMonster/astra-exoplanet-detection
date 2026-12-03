@@ -1,6 +1,7 @@
+import math
 import torch.nn as nn
 
-from models.basic_cnn.basic_cnn_module import BasicCNNModule
+from model_architectures.basic_cnn.basic_cnn_module import BasicCNNModule
 
 from settings import Settings
 
@@ -14,7 +15,8 @@ class BasicCnnNetwork(nn.Module):
             paddings:list=Settings.CNN_NETWORK_HYPERPARAMS["paddings"],
             biases:list=Settings.CNN_NETWORK_HYPERPARAMS["biases"],
             linear_hidden_dim:int=Settings.CNN_NETWORK_HYPERPARAMS["linear_hidden_dim"],
-            out_dim:int=Settings.CNN_NETWORK_HYPERPARAMS["out_dim"]
+            out_dim:int=Settings.CNN_NETWORK_HYPERPARAMS["out_dim"],
+            kaiming_initialization:bool=Settings.CNN_NETWORK_HYPERPARAMS["kaiming_initialization"]
 
     ):
         super(BasicCnnNetwork,self).__init__()
@@ -24,6 +26,7 @@ class BasicCnnNetwork(nn.Module):
         self.pooling_sizes=pooling_sizes
         self.paddings=paddings
         self.biases=biases
+        self.kaiming_init=kaiming_initialization
 
         self.linear_hidden_dim=linear_hidden_dim
         self.out_dim=out_dim
@@ -84,6 +87,30 @@ class BasicCnnNetwork(nn.Module):
             out_features=self.out_dim
         )
 
+        if self.kaiming_init:
+            self._init_weights()
+
+
+    def _init_weights(self):
+        for m in self.modules():
+            if type(m) in {
+                nn.Linear,nn.Conv2d
+            }:
+                nn.init.kaiming_normal_(
+                    m.weight.data,
+                    a=0,
+                    mode="fan_out",
+                    nonlinearity="relu"
+                )
+
+                if m.bias is not None:
+                    fan_in,fan_out=nn.init._calculate_fan_in_and_fan_out(
+                        m.weight.data
+                    )
+                    bound=1/math.sqrt(fan_out)
+                    nn.init.normal_(m.bias,-bound,bound)
+
+
 
     def forward(self,x):
         out=self.cnn_network(x)
@@ -101,7 +128,7 @@ if __name__=="__main__":
     print(50 * "-")
 
     model=BasicCnnNetwork()
-    
+
     numel_list=[p.numel() for p in model.parameters()]
     num_params=sum(numel_list)
     model_size=num_params*4/10**3

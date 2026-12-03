@@ -4,4 +4,5 @@
 __pycache__/
 dataset/
 dataset_generator/__pycache__/
-models/basic_cnn/__pycache__/
+model_architectures/basic_cnn/__pycache__/
+model_training/__pycache__/

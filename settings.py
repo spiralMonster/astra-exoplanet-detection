@@ -22,6 +22,12 @@ class SettingsClass(BaseSettings):
         "PLANET":2
     }
 
+    # Parent Directory For Storing Model Metrics Result:
+    MODEL_METRICS_RESULT_DIR:str="model_metrics_result"
+
+    # Parent Directory For Saving Model:
+    SAVED_MODEL_DIR:str="saved_model"
+
     #Mission Labels:
     MISSION_LABELS:dict[str,str]={
         "KIC":"Kepler",
@@ -40,7 +46,16 @@ class SettingsClass(BaseSettings):
         "paddings":[1,1,1,1],
         "biases":[True,True,True,True],
         "linear_hidden_dim":256,
-        "out_dim":3
+        "out_dim":3,
+        "kaiming_initialization":True
+    }
+
+    #Model Training Hyperparameters:
+    MODEL_TRAINING_HYPERPARAMS:dict={
+        "num_epochs":10,
+        "batch_size":64,
+        "optimizer_type":"SGD",
+        "learning_rate":0.001
     }
 
 
